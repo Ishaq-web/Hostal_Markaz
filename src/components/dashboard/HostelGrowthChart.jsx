@@ -33,13 +33,13 @@ export default function HostelGrowthChart() {
   }, [])
 
   return (
-    <section className="flex min-h-[360px] flex-col rounded-[24px] bg-white px-[22px] pt-[20px] pb-[18px] font-syne shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
-      <div className="mb-[18px] flex items-center justify-between gap-3">
+    <section className="flex min-h-[300px] flex-col rounded-[24px] bg-white px-[22px] pt-[18px] pb-[14px] font-syne shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
+      <div className="mb-[12px] flex items-center justify-between gap-3">
         <h3 className="text-[15px] font-semibold text-[#121212]">Hostel Growth</h3>
         <RangeSelect value={range} onChange={setRange} />
       </div>
 
-      <div className="flex min-h-[280px] flex-1 gap-[10px]">
+      <div className="flex min-h-[220px] flex-1 gap-[10px]">
         <div className="flex w-[24px] flex-col justify-between pb-[28px] font-sans text-[10px] leading-none text-[#98A2B3]">
           {Y_LABELS.map((label) => (
             <span key={label}>{label}</span>

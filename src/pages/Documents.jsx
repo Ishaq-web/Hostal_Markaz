@@ -1,10 +1,7 @@
-import PagePlaceholder from '../components/common/PagePlaceholder'
+import { Navigate } from 'react-router-dom'
+import { APP_ROUTES } from '../constants/navigation'
 
+/** Legacy path kept for compatibility — redirects to Approvals */
 export default function Documents() {
-  return (
-    <PagePlaceholder
-      title="Documents"
-      description="Manage hostel documents, approvals, and uploaded files from this section."
-    />
-  )
+  return <Navigate to={APP_ROUTES.approvals} replace />
 }

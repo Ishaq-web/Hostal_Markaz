@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AdminLayout from '../layouts/AdminLayout'
 import Dashboard from '../pages/Dashboard'
+import Approvals from '../pages/Approvals'
+import ApprovalDetails from '../pages/ApprovalDetails'
 import Documents from '../pages/Documents'
 import Hostels from '../pages/Hostels'
 import Subscriptions from '../pages/Subscriptions'
@@ -16,6 +18,8 @@ export default function AppRoutes() {
       <Route element={<AdminLayout />}>
         <Route index element={<Navigate to={APP_ROUTES.dashboard} replace />} />
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="approvals" element={<Approvals />} />
+        <Route path="approvals/:id" element={<ApprovalDetails />} />
         <Route path="documents" element={<Documents />} />
         <Route path="hostels" element={<Hostels />} />
         <Route path="subscriptions" element={<Subscriptions />} />

@@ -1,6 +1,6 @@
 export const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: 'grid', path: '/dashboard' },
-  { id: 'documents', label: 'Documents', icon: 'file', path: '/documents' },
+  { id: 'approvals', label: 'Approvals', icon: 'file', path: '/approvals' },
   { id: 'hostels', label: 'Hostels', icon: 'building', path: '/hostels' },
   { id: 'subscriptions', label: 'Subscriptions', icon: 'star', path: '/subscriptions' },
   { id: 'payments', label: 'Payments', icon: 'wallet', path: '/payments' },
@@ -12,6 +12,8 @@ export const NAV_ITEMS = [
 export const APP_ROUTES = {
   root: '/',
   dashboard: '/dashboard',
+  approvals: '/approvals',
+  approvalDetails: (id) => `/approvals/${id}`,
   documents: '/documents',
   hostels: '/hostels',
   subscriptions: '/subscriptions',
