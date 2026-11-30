@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import CustomSelect from '../common/CustomSelect'
 import {
   ACTIVITY_OPTIONS,
   PLAN_OPTIONS,
@@ -31,8 +31,6 @@ function Field({ label, error, children }) {
 
 const inputClass =
   'h-[46px] w-full rounded-full border border-[#D0D5DD] bg-white px-[18px] text-[13px] font-medium text-[#121212] outline-none transition-colors placeholder:text-[#98A2B3] focus:border-[#00265C]'
-
-const selectClass = `${inputClass} appearance-none pr-[42px]`
 
 export default function HostelFormModal({
   open,
@@ -171,61 +169,34 @@ export default function HostelFormModal({
               />
             </Field>
             <Field label="Plan" error={errors.plan}>
-              <div className="relative">
-                <select
-                  className={selectClass}
-                  value={form.plan}
-                  onChange={(e) => updateField('plan', e.target.value)}
-                >
-                  {PLAN_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={16}
-                  className="pointer-events-none absolute top-1/2 right-[16px] -translate-y-1/2 text-[#667085]"
-                />
-              </div>
+              <CustomSelect
+                value={form.plan}
+                onChange={(value) => updateField('plan', value)}
+                options={PLAN_OPTIONS}
+                size="lg"
+                fullWidth
+                placeholder="Select plan"
+              />
             </Field>
             <Field label="Status" error={errors.status}>
-              <div className="relative">
-                <select
-                  className={selectClass}
-                  value={form.status}
-                  onChange={(e) => updateField('status', e.target.value)}
-                >
-                  {STATUS_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={16}
-                  className="pointer-events-none absolute top-1/2 right-[16px] -translate-y-1/2 text-[#667085]"
-                />
-              </div>
+              <CustomSelect
+                value={form.status}
+                onChange={(value) => updateField('status', value)}
+                options={STATUS_OPTIONS}
+                size="lg"
+                fullWidth
+                placeholder="Select status"
+              />
             </Field>
             <Field label="Activity" error={errors.activity}>
-              <div className="relative">
-                <select
-                  className={selectClass}
-                  value={form.activity}
-                  onChange={(e) => updateField('activity', e.target.value)}
-                >
-                  {ACTIVITY_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={16}
-                  className="pointer-events-none absolute top-1/2 right-[16px] -translate-y-1/2 text-[#667085]"
-                />
-              </div>
+              <CustomSelect
+                value={form.activity}
+                onChange={(value) => updateField('activity', value)}
+                options={ACTIVITY_OPTIONS}
+                size="lg"
+                fullWidth
+                placeholder="Select activity"
+              />
             </Field>
           </div>
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import CustomSelect from '../common/CustomSelect'
 
 const REJECTION_REASONS = [
   'Incomplete payment information',
@@ -78,24 +78,15 @@ export default function RejectRequestModal({ open, onCancel, onConfirm }) {
           >
             Rejection Reason
           </label>
-          <div className="relative">
-            <select
-              id="rejection-reason"
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              className="h-[46px] w-full appearance-none rounded-full border border-[#D0D5DD] bg-white px-[18px] pr-[42px] text-[13px] font-medium text-[#121212] outline-none transition-colors focus:border-[#00265C]"
-            >
-              {REJECTION_REASONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={16}
-              className="pointer-events-none absolute top-1/2 right-[16px] -translate-y-1/2 text-[#667085]"
-            />
-          </div>
+          <CustomSelect
+            id="rejection-reason"
+            value={reason}
+            onChange={setReason}
+            options={REJECTION_REASONS}
+            size="lg"
+            fullWidth
+            placeholder="Select rejection reason"
+          />
         </div>
 
         <div className="mt-[16px]">
