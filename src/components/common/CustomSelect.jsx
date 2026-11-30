@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, Search } from 'lucide-react'
 
@@ -42,6 +42,29 @@ function normalizeOptions(options = []) {
   })
 }
 
+function getMenuStyle(trigger, optionCount, searchable, size) {
+  if (!trigger) return null
+  const rect = trigger.getBoundingClientRect()
+  const viewportHeight = window.innerHeight
+  const estimatedHeight = Math.min(280, 16 + optionCount * 40 + (searchable ? 52 : 0))
+  const spaceBelow = viewportHeight - rect.bottom
+  const openUpward = spaceBelow < estimatedHeight && rect.top > spaceBelow
+
+  return {
+    position: 'fixed',
+    left: rect.left,
+    width: Math.max(rect.width, size === 'sm' ? 120 : 140),
+    top: openUpward ? 'auto' : rect.bottom + 6,
+    bottom: openUpward ? viewportHeight - rect.top + 6 : 'auto',
+    zIndex: 80,
+  }
+}
+
+function focusWithoutScroll(element) {
+  if (!element) return
+  element.focus({ preventScroll: true })
+}
+
 export default function CustomSelect({
   value,
   onChange,
@@ -80,41 +103,54 @@ export default function CustomSelect({
   }, [normalized, query])
 
   const updateMenuPosition = () => {
-    const trigger = triggerRef.current
-    if (!trigger) return
-    const rect = trigger.getBoundingClientRect()
-    const viewportHeight = window.innerHeight
-    const estimatedHeight = Math.min(280, 16 + filtered.length * 40 + (searchable ? 52 : 0))
-    const spaceBelow = viewportHeight - rect.bottom
-    const openUpward = spaceBelow < estimatedHeight && rect.top > spaceBelow
-
-    setMenuStyle({
-      position: 'fixed',
-      left: rect.left,
-      width: Math.max(rect.width, size === 'sm' ? 120 : 140),
-      top: openUpward ? undefined : rect.bottom + 6,
-      bottom: openUpward ? viewportHeight - rect.top + 6 : undefined,
-      zIndex: 80,
-    })
+    const nextStyle = getMenuStyle(
+      triggerRef.current,
+      filtered.length || normalized.length,
+      searchable,
+      size,
+    )
+    if (nextStyle) setMenuStyle(nextStyle)
   }
 
-  useEffect(() => {
-    if (!open) return undefined
-
-    updateMenuPosition()
+  const openMenu = () => {
+    if (disabled) return
+    const nextStyle = getMenuStyle(
+      triggerRef.current,
+      filtered.length || normalized.length,
+      searchable,
+      size,
+    )
     const selectedIndex = filtered.findIndex((option) => option.value === String(value ?? ''))
+    setMenuStyle(nextStyle)
     setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0)
+    setOpen(true)
+  }
+
+  const close = () => {
+    setOpen(false)
+    setQuery('')
+    setActiveIndex(-1)
+    setMenuStyle(null)
+  }
+
+  useLayoutEffect(() => {
+    if (!open) return undefined
+    updateMenuPosition()
+    return undefined
+  }, [open, filtered.length, searchable, size])
+
+  useEffect(() => {
+    if (!open || !menuStyle) return undefined
 
     const frame = requestAnimationFrame(() => {
-      if (searchable) searchRef.current?.focus()
-      else menuRef.current?.focus()
+      if (searchable) focusWithoutScroll(searchRef.current)
+      else focusWithoutScroll(menuRef.current)
     })
 
     const onPointerDown = (event) => {
       const target = event.target
       if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) return
-      setOpen(false)
-      setQuery('')
+      close()
     }
 
     const onReposition = () => updateMenuPosition()
@@ -129,19 +165,13 @@ export default function CustomSelect({
       window.removeEventListener('resize', onReposition)
       window.removeEventListener('scroll', onReposition, true)
     }
-  }, [open, filtered, searchable, value, size])
-
-  const close = () => {
-    setOpen(false)
-    setQuery('')
-    setActiveIndex(-1)
-  }
+  }, [open, menuStyle, searchable])
 
   const selectOption = (option) => {
     if (!option || option.disabled) return
     onChange?.(option.value)
     close()
-    triggerRef.current?.focus()
+    focusWithoutScroll(triggerRef.current)
   }
 
   const moveActive = (direction) => {
@@ -160,8 +190,9 @@ export default function CustomSelect({
     if (disabled) return
     if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      setOpen(true)
-    } else if (event.key === 'Escape') {
+      if (!open) openMenu()
+    } else if (event.key === 'Escape' && open) {
+      event.preventDefault()
       close()
     }
   }
@@ -170,7 +201,7 @@ export default function CustomSelect({
     if (event.key === 'Escape') {
       event.preventDefault()
       close()
-      triggerRef.current?.focus()
+      focusWithoutScroll(triggerRef.current)
       return
     }
     if (event.key === 'ArrowDown') {
@@ -189,81 +220,85 @@ export default function CustomSelect({
     }
   }
 
-  const menu = open
-    ? createPortal(
-        <div
-          ref={menuRef}
-          id={`${listboxId}-listbox`}
-          role="listbox"
-          tabIndex={-1}
-          aria-activedescendant={
-            activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
-          }
-          style={menuStyle || undefined}
-          onKeyDown={onMenuKeyDown}
-          className={`overflow-hidden border border-[#E6EAF0] bg-white shadow-[0_16px_40px_rgba(16,24,40,0.14)] outline-none ${sizeStyles.menuRadius} ${menuClassName}`}
-        >
-          {searchable ? (
-            <div className="border-b border-[#EEF0F4] p-[8px]">
-              <div className="relative">
-                <Search
-                  size={14}
-                  className="pointer-events-none absolute top-1/2 left-[12px] -translate-y-1/2 text-[#98A2B3]"
-                />
-                <input
-                  ref={searchRef}
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value)
-                    setActiveIndex(0)
-                  }}
-                  placeholder={searchPlaceholder}
-                  className={`w-full rounded-full border border-[#E6EAF0] bg-[#F8FAFC] pl-[34px] font-syne text-[#121212] outline-none placeholder:text-[#98A2B3] focus:border-[#00265C] ${sizeStyles.search}`}
-                />
+  // Only mount the portal once position is known to avoid body-flow layout jump.
+  const menu =
+    open && menuStyle
+      ? createPortal(
+          <div
+            ref={menuRef}
+            id={`${listboxId}-listbox`}
+            role="listbox"
+            tabIndex={-1}
+            aria-activedescendant={
+              activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
+            }
+            style={menuStyle}
+            onKeyDown={onMenuKeyDown}
+            className={`overflow-hidden border border-[#E6EAF0] bg-white shadow-[0_16px_40px_rgba(16,24,40,0.14)] outline-none ${sizeStyles.menuRadius} ${menuClassName}`}
+          >
+            {searchable ? (
+              <div className="border-b border-[#EEF0F4] p-[8px]">
+                <div className="relative">
+                  <Search
+                    size={14}
+                    className="pointer-events-none absolute top-1/2 left-[12px] -translate-y-1/2 text-[#98A2B3]"
+                  />
+                  <input
+                    ref={searchRef}
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value)
+                      setActiveIndex(0)
+                    }}
+                    placeholder={searchPlaceholder}
+                    className={`w-full rounded-full border border-[#E6EAF0] bg-[#F8FAFC] pl-[34px] font-syne text-[#121212] outline-none placeholder:text-[#98A2B3] focus:border-[#00265C] ${sizeStyles.search}`}
+                  />
+                </div>
               </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          <div className="max-h-[240px] overflow-y-auto py-[6px]">
-            {filtered.length === 0 ? (
-              <p className="px-[14px] py-[12px] font-syne text-[12px] text-[#98A2B3]">
-                No options found
-              </p>
-            ) : (
-              filtered.map((option, index) => {
-                const isSelected = option.value === String(value ?? '')
-                const isActive = index === activeIndex
-                return (
-                  <button
-                    key={option.value}
-                    id={`${listboxId}-option-${index}`}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    disabled={option.disabled}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => selectOption(option)}
-                    className={`flex w-full items-center justify-between gap-3 text-left font-syne transition-colors ${sizeStyles.option} ${
-                      option.disabled
-                        ? 'cursor-not-allowed text-[#D0D5DD]'
-                        : isSelected
-                          ? 'bg-[#EEF4FF] font-semibold text-[#00265C]'
-                          : isActive
-                            ? 'bg-[#F5F7FB] text-[#121212]'
-                            : 'text-[#667085] hover:bg-[#F5F7FB] hover:text-[#121212]'
-                    }`}
-                  >
-                    <span className="truncate">{option.label}</span>
-                    {isSelected ? <Check size={14} strokeWidth={2.4} className="shrink-0" /> : null}
-                  </button>
-                )
-              })
-            )}
-          </div>
-        </div>,
-        document.body,
-      )
-    : null
+            <div className="max-h-[240px] overflow-y-auto py-[6px]">
+              {filtered.length === 0 ? (
+                <p className="px-[14px] py-[12px] font-syne text-[12px] text-[#98A2B3]">
+                  No options found
+                </p>
+              ) : (
+                filtered.map((option, index) => {
+                  const isSelected = option.value === String(value ?? '')
+                  const isActive = index === activeIndex
+                  return (
+                    <button
+                      key={option.value}
+                      id={`${listboxId}-option-${index}`}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      disabled={option.disabled}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onClick={() => selectOption(option)}
+                      className={`flex w-full items-center justify-between gap-3 text-left font-syne transition-colors ${sizeStyles.option} ${
+                        option.disabled
+                          ? 'cursor-not-allowed text-[#D0D5DD]'
+                          : isSelected
+                            ? 'bg-[#EEF4FF] font-semibold text-[#00265C]'
+                            : isActive
+                              ? 'bg-[#F5F7FB] text-[#121212]'
+                              : 'text-[#667085] hover:bg-[#F5F7FB] hover:text-[#121212]'
+                      }`}
+                    >
+                      <span className="truncate">{option.label}</span>
+                      {isSelected ? (
+                        <Check size={14} strokeWidth={2.4} className="shrink-0" />
+                      ) : null}
+                    </button>
+                  )
+                })
+              )}
+            </div>
+          </div>,
+          document.body,
+        )
+      : null
 
   return (
     <div
@@ -282,7 +317,8 @@ export default function CustomSelect({
         aria-label={ariaLabel || placeholder}
         onClick={() => {
           if (disabled) return
-          setOpen((prev) => !prev)
+          if (open) close()
+          else openMenu()
         }}
         onKeyDown={onTriggerKeyDown}
         className={`relative flex items-center border bg-white font-syne font-medium outline-none transition-all ${
