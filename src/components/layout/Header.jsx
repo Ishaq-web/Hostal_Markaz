@@ -29,10 +29,10 @@ export default function Header({ search, onSearchChange, showMobileLogo = false 
 
   return (
     <header
-      className={`z-20 flex items-center justify-end gap-[10px] bg-[#F3F4F6] ${
+      className={`flex items-center justify-end gap-[10px] bg-[#F3F4F6] ${
         showMobileLogo
           ? 'h-[56px] px-[12px]'
-          : 'sticky top-0 h-[78px] gap-[14px] px-[24px]'
+          : 'h-[78px] gap-[14px] px-[24px]'
       }`}
     >
       {showMobileLogo ? (

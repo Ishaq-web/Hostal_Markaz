@@ -11,6 +11,9 @@ export const NAV_ITEMS = [
 
 export const APP_ROUTES = {
   root: '/',
+  login: '/login',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
   dashboard: '/dashboard',
   approvals: '/approvals',
   approvalDetails: (id) => `/approvals/${id}`,

@@ -1,4 +1,4 @@
-export default function AppToast({ toast, onClose }) {
+export default function AppToast({ toast, onClose, className = '' }) {
   if (!toast) return null
 
   const styles =
@@ -7,7 +7,11 @@ export default function AppToast({ toast, onClose }) {
       : 'border-[#12B76A] bg-[#EAF8F0] text-[#027A48]'
 
   return (
-    <div className="pointer-events-none fixed top-[88px] right-[24px] z-[60] max-w-[360px]">
+    <div
+      className={`pointer-events-none fixed z-[60] max-w-[360px] ${
+        className || 'top-[88px] right-[24px]'
+      }`}
+    >
       <div
         className={`pointer-events-auto flex items-start gap-3 rounded-[14px] border px-[16px] py-[12px] font-syne shadow-[0_12px_30px_rgba(16,24,40,0.12)] ${styles}`}
         role="status"

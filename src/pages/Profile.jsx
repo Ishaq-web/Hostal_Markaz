@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import AppToast from '../components/common/AppToast'
 import profileImg from '../assets/profileImg.png'
 import { PROFILE_STORAGE_KEY, defaultProfile } from '../data/profileData'
+import { APP_ROUTES } from '../constants/navigation'
+import { logout } from '../services/authService'
 
 function readProfile() {
   try {
@@ -14,9 +17,11 @@ function readProfile() {
 }
 
 export default function Profile() {
+  const navigate = useNavigate()
   const [form, setForm] = useState(readProfile)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
   const [toast, setToast] = useState(null)
 
   useEffect(() => {
@@ -66,6 +71,13 @@ export default function Profile() {
       setSaving(false)
       setToast({ id: Date.now(), message: 'Profile updated successfully', type: 'success' })
     }, 250)
+  }
+
+  const handleLogout = () => {
+    if (loggingOut) return
+    setLoggingOut(true)
+    logout()
+    navigate(APP_ROUTES.login, { replace: true })
   }
 
   const inputClass =
@@ -162,7 +174,15 @@ export default function Profile() {
             </div>
           </div>
 
-          <div className="mt-[22px] flex justify-end">
+          <div className="mt-[22px] flex flex-wrap items-center justify-end gap-[10px]">
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="inline-flex h-[42px] items-center justify-center rounded-full border border-[#D0D5DD] bg-white px-[20px] text-[13px] font-semibold text-[#344054] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60"
+            >
+              {loggingOut ? 'Logging out...' : 'Logout'}
+            </button>
             <button
               type="submit"
               disabled={saving}
