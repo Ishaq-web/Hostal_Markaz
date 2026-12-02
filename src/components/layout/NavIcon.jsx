@@ -1,3 +1,4 @@
+import { Package } from 'lucide-react'
 import dashboardIcon from '../../assets/DashboardIcon.png'
 import approvalSectionIcon from '../../assets/ApprovalSectionIcon.png'
 import totalHostalIcon from '../../assets/totalHostalIcon.png'
@@ -11,6 +12,7 @@ export const imageIconMap = {
   grid: dashboardIcon,
   file: approvalSectionIcon,
   building: totalHostalIcon,
+  package: totalSubscriptionIcon,
   star: totalSubscriptionIcon,
   wallet: totalPaymentIcon,
   bell: notificationIcon,
@@ -18,8 +20,27 @@ export const imageIconMap = {
   user: userIcon,
 }
 
+const lucideIconMap = {
+  package: Package,
+}
+
 export default function NavIcon({ icon, isActive, size = 18 }) {
   const src = imageIconMap[icon]
+  const LucideIcon = lucideIconMap[icon]
+
+  if (icon === 'package' && LucideIcon) {
+    return (
+      <LucideIcon
+        aria-hidden="true"
+        size={size}
+        strokeWidth={1.8}
+        className={`transition-colors ${
+          isActive ? 'text-white' : 'text-[#121212] group-hover:text-white'
+        }`}
+      />
+    )
+  }
+
   if (!src) return null
 
   return (

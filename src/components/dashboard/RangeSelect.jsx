@@ -3,7 +3,7 @@ import CustomSelect from '../common/CustomSelect'
 export default function RangeSelect({
   value,
   onChange,
-  options = ['6 months', '3 months', '12 months'],
+  options = ['Weekly', 'Monthly', 'Yearly'],
 }) {
   return (
     <CustomSelect
@@ -12,6 +12,7 @@ export default function RangeSelect({
       options={options}
       size="sm"
       placeholder="Select range"
+      aria-label="Chart range"
     />
   )
 }

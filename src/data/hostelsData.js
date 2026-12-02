@@ -93,7 +93,7 @@ export function createHostelId(existing = []) {
 
 export function normalizeHostel(input = {}, existing = []) {
   const status = STATUS_OPTIONS.includes(input.status) ? input.status : 'Pending'
-  const plan = PLAN_OPTIONS.includes(input.plan) ? input.plan : 'Basic'
+  const plan = String(input.plan || '').trim() || 'Basic'
   const activity =
     input.activity === 'Inactive' || input.activity === 'Active'
       ? input.activity
@@ -111,8 +111,16 @@ export function normalizeHostel(input = {}, existing = []) {
     city: String(input.city || '').trim(),
     email: String(input.email || '').trim(),
     phone: String(input.phone || '').trim(),
+    cnic: String(input.cnic || '').trim(),
+    password: String(input.password || '').trim(),
+    logo: String(input.logo || '').trim(),
     address: String(input.address || '').trim(),
     plan,
+    packageId: input.packageId || '',
+    subscriptionId: input.subscriptionId || '',
+    subscriptionStart: input.subscriptionStart || '',
+    subscriptionEnd: input.subscriptionEnd || '',
+    subscriptionStatus: input.subscriptionStatus || '',
     status,
     activity,
     date,
@@ -122,48 +130,68 @@ export function normalizeHostel(input = {}, existing = []) {
 }
 
 export function computeHostelStats(hostels = []) {
+  // Imported lazily-shaped helpers to avoid circular import with utils/stats
+  const formatCount = (value) => (value < 10 ? String(value).padStart(2, '0') : String(value))
+  const formatChange = (current, previous) => {
+    if (!previous) return current > 0 ? '+100%' : '+00%'
+    const delta = Math.round(((current - previous) / previous) * 100)
+    const abs = Math.min(Math.abs(delta), 99)
+    return `${delta >= 0 ? '+' : '-'}${String(abs).padStart(2, '0')}%`
+  }
+
   const total = hostels.length
   const active = hostels.filter((row) => row.activity === 'Active').length
   const inactive = hostels.filter((row) => row.activity === 'Inactive').length
   const monthStart = new Date()
   monthStart.setDate(1)
   monthStart.setHours(0, 0, 0, 0)
+  const prevMonthStart = new Date(monthStart.getFullYear(), monthStart.getMonth() - 1, 1)
+  const prevMonthEnd = new Date(monthStart.getFullYear(), monthStart.getMonth(), 0, 23, 59, 59, 999)
+
   const newHostels = hostels.filter((row) => {
-    if (row.status === 'Pending') return true
     const created = parseHostelDate(row.createdAt || row.date)
-    return created ? created >= monthStart : false
+    return created ? created >= monthStart : row.status === 'Pending'
   }).length
 
-  const formatCount = (value) => (value < 10 ? String(value).padStart(2, '0') : String(value))
+  const newLastMonth = hostels.filter((row) => {
+    const created = parseHostelDate(row.createdAt || row.date)
+    return created && created >= prevMonthStart && created <= prevMonthEnd
+  }).length
+
+  const createdThisMonth = hostels.filter((row) => {
+    const created = parseHostelDate(row.createdAt || row.date)
+    return created && created >= monthStart
+  }).length
+  const createdLastMonth = newLastMonth
 
   return [
     {
       id: 'total-hostels',
       title: 'Total Hostels',
       value: formatCount(total),
-      change: '+11%',
+      change: formatChange(createdThisMonth || total, createdLastMonth || Math.max(total - createdThisMonth, 1)),
       iconBg: '#00265C',
     },
     {
       id: 'active-hostels',
       title: 'Active Hostels',
       value: formatCount(active),
-      change: '+08%',
-      iconBg: '#FF9800',
+      change: formatChange(active, Math.max(active - createdThisMonth, 0) || Math.max(active - 1, 0)),
+      iconBg: '#4CAF7A',
     },
     {
       id: 'inactive-hostels',
       title: 'Inactive Hostels',
       value: formatCount(inactive),
-      change: '+13%',
-      iconBg: '#4CAF7A',
+      change: formatChange(inactive, Math.max(inactive - 1, 0)),
+      iconBg: '#98A2B3',
     },
     {
       id: 'new-hostels',
       title: 'New Hostels',
       value: formatCount(newHostels),
-      change: '+14%',
-      iconBg: '#9783D2',
+      change: formatChange(newHostels, newLastMonth),
+      iconBg: '#FF9800',
     },
   ]
 }

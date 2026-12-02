@@ -5,21 +5,13 @@ import {
   initialHostelsList,
   normalizeHostel,
 } from '../data/hostelsData'
+import { DATA_EVENT, readCollection, writeCollection } from '../utils/localStore'
 
 const HostelsContext = createContext(null)
 
 function readStoredHostels() {
-  try {
-    const raw = localStorage.getItem(HOSTELS_STORAGE_KEY)
-    if (!raw) return initialHostelsList.map((row) => normalizeHostel(row, initialHostelsList))
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) {
-      return initialHostelsList.map((row) => normalizeHostel(row, initialHostelsList))
-    }
-    return parsed.map((row, _, list) => normalizeHostel(row, list))
-  } catch {
-    return initialHostelsList.map((row) => normalizeHostel(row, initialHostelsList))
-  }
+  const parsed = readCollection(HOSTELS_STORAGE_KEY, initialHostelsList)
+  return parsed.map((row, _, list) => normalizeHostel(row, list))
 }
 
 export function HostelsProvider({ children }) {
@@ -27,8 +19,26 @@ export function HostelsProvider({ children }) {
   const [toast, setToast] = useState(null)
 
   useEffect(() => {
-    localStorage.setItem(HOSTELS_STORAGE_KEY, JSON.stringify(hostels))
+    writeCollection(HOSTELS_STORAGE_KEY, hostels)
   }, [hostels])
+
+  useEffect(() => {
+    const sync = (event) => {
+      if (event?.detail?.key && event.detail.key !== HOSTELS_STORAGE_KEY) return
+      const next = readStoredHostels()
+      setHostels((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+    }
+    const onStorage = (event) => {
+      if (event.key && event.key !== HOSTELS_STORAGE_KEY) return
+      setHostels(readStoredHostels())
+    }
+    window.addEventListener(DATA_EVENT, sync)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener(DATA_EVENT, sync)
+      window.removeEventListener('storage', onStorage)
+    }
+  }, [])
 
   useEffect(() => {
     if (!toast) return undefined

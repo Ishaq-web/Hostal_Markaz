@@ -16,4 +16,5 @@ export const STAT_ICON_IMAGES = {
   'monthly-revenue': monthlyRevenueIcon,
   expired: expiredIcon,
   'expiring-soon': expiringSoon,
+  // inactive / new hostels use Lucide icons in HostelStatCard for clearer meaning
 }

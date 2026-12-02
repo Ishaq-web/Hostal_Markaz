@@ -44,18 +44,15 @@ export default function HostelStatCard({ id, title, value, change, iconBg }) {
         </span>
       </div>
 
-      <div className="mt-[14px] flex items-start gap-[10px]">
-        <p className="font-sans text-[30px] leading-none font-bold tracking-[-0.04em] text-[#121212]">
-          {value}
-        </p>
-
-        <div className="flex flex-col items-start gap-[5px]">
-          <span className="inline-flex items-center gap-[4px] rounded-full bg-[#EAF8F0] px-[8px] py-[3px] text-[11px] font-semibold text-[#12B76A]">
-            <TrendUpIcon />
-            {change}
-          </span>
-          <p className="text-[11px] leading-none text-[#98A2B3]">Vs. last month</p>
-        </div>
+      <p className="mt-[14px] font-sans text-[30px] leading-none font-bold tracking-[-0.04em] text-[#121212]">
+        {value}
+      </p>
+      <div className="mt-[10px] flex flex-col items-start gap-[5px]">
+        <span className="inline-flex items-center gap-[4px] rounded-full bg-[#EAF8F0] px-[8px] py-[3px] text-[11px] font-semibold text-[#12B76A]">
+          <TrendUpIcon />
+          {change}
+        </span>
+        <p className="text-[11px] leading-none text-[#98A2B3]">Vs. last month</p>
       </div>
     </article>
   )

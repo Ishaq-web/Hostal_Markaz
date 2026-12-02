@@ -1,3 +1,7 @@
+import { readCollection } from '../utils/localStore'
+
+export const APPROVALS_STORAGE_KEY = 'hostel-markaz-approvals-v1'
+
 export const approvalStats = [
   {
     id: 'total-requests',
@@ -28,7 +32,7 @@ export const approvalStats = [
     title: 'Rejected Requests',
     value: '22',
     change: '+14%',
-    iconBg: '#9783D2',
+    iconBg: '#EF8580',
     icon: 'x',
   },
 ]
@@ -72,7 +76,7 @@ export const approvalRequests = [
     paymentId: 'TXN-287620',
     paymentDate: '08 Nov, 2026',
     accountName: 'Sara Ali',
-    paymentStatus: 'Approved',
+    paymentStatus: 'Paid',
   },
   {
     id: 'REQ-1026',
@@ -123,7 +127,7 @@ export const approvalRequests = [
     paymentId: 'TXN-287617',
     paymentDate: '06 Nov, 2026',
     accountName: 'Nadia Shah',
-    paymentStatus: 'Approved',
+    paymentStatus: 'Paid',
   },
   {
     id: 'REQ-1023',
@@ -157,7 +161,7 @@ export const approvalRequests = [
     paymentId: 'TXN-287615',
     paymentDate: '05 Nov, 2026',
     accountName: 'Bilal Ahmed',
-    paymentStatus: 'Approved',
+    paymentStatus: 'Paid',
   },
   {
     id: 'REQ-1021',
@@ -208,14 +212,71 @@ export const approvalRequests = [
     paymentId: 'TXN-287612',
     paymentDate: '04 Nov, 2026',
     accountName: 'Omar Farooq',
-    paymentStatus: 'Approved',
+    paymentStatus: 'Paid',
   },
 ]
+
+function formatCount(value) {
+  return value < 10 ? String(value).padStart(2, '0') : String(value)
+}
+
+function percentChange(current, previous) {
+  if (!previous) return current > 0 ? '+100%' : '+00%'
+  const delta = Math.round(((current - previous) / previous) * 100)
+  const abs = Math.min(Math.abs(delta), 99)
+  return `${delta >= 0 ? '+' : '-'}${String(abs).padStart(2, '0')}%`
+}
+
+export function computeApprovalStats(requests = []) {
+  const total = requests.length
+  const pending = requests.filter((row) => row.status === 'Pending').length
+  const approved = requests.filter((row) => row.status === 'Approved').length
+  const rejected = requests.filter((row) => row.status === 'Rejected').length
+
+  return [
+    {
+      id: 'total-requests',
+      title: 'Total Requests',
+      value: formatCount(total),
+      change: percentChange(total, Math.max(total - 2, 0)),
+      iconBg: '#00265C',
+      icon: 'file',
+    },
+    {
+      id: 'pending-requests',
+      title: 'Pending Requests',
+      value: formatCount(pending),
+      change: percentChange(pending, Math.max(pending - 1, 0)),
+      iconBg: '#FF9800',
+      icon: 'clock',
+    },
+    {
+      id: 'approved-requests',
+      title: 'Approved Requests',
+      value: formatCount(approved),
+      change: percentChange(approved, Math.max(approved - 1, 0)),
+      iconBg: '#4CAF7A',
+      icon: 'check',
+    },
+    {
+      id: 'rejected-requests',
+      title: 'Rejected Requests',
+      value: formatCount(rejected),
+      change: percentChange(rejected, Math.max(rejected - 1, 0)),
+      iconBg: '#EF8580',
+      icon: 'x',
+    },
+  ]
+}
+
+export function getStoredApprovals() {
+  return readCollection(APPROVALS_STORAGE_KEY, approvalRequests)
+}
 
 export function getApprovalRequestById(id) {
   if (!id) return null
   const normalized = decodeURIComponent(id).replace(/^#/, '')
-  return approvalRequests.find((row) => row.id === normalized) || null
+  return getStoredApprovals().find((row) => row.id === normalized) || null
 }
 
 export const DATE_FILTERS = ['Date', 'Today', 'This Week', 'This Month']
@@ -223,4 +284,3 @@ export const PLAN_FILTERS = ['Plan', 'Basic', 'Standard', 'Premium']
 export const STATUS_FILTERS = ['Status', 'Pending', 'Approved', 'Rejected']
 
 export const PAGE_SIZE = 7
-export const TOTAL_REQUESTS = 302

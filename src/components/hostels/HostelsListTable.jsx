@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Eye, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import FilterSelect from '../approvals/FilterSelect'
+import { APP_ROUTES } from '../../constants/navigation'
 import {
   DATE_FILTERS,
   PLAN_FILTERS,
@@ -9,6 +11,8 @@ import {
   matchesDateFilter,
 } from '../../data/hostelsData'
 import { useHostels } from '../../context/HostelsContext'
+import { useStoredCollection } from '../../hooks/useStoredCollection'
+import { PLANS_STORAGE_KEY, initialPackages } from '../../data/plansData'
 
 function StatusBadge({ status }) {
   const styles = {
@@ -49,14 +53,20 @@ function getPageItems(currentPage, totalPages) {
 
 export default function HostelsListTable({
   search = '',
-  onView,
   onDelete,
 }) {
   const { hostels } = useHostels()
+  const packages = useStoredCollection(PLANS_STORAGE_KEY, initialPackages)
   const [dateFilter, setDateFilter] = useState('Date')
   const [planFilter, setPlanFilter] = useState('Plan')
   const [statusFilter, setStatusFilter] = useState('Status')
   const [page, setPage] = useState(1)
+
+  const planFilters = useMemo(() => {
+    const fromPackages = packages.map((pkg) => pkg.name).filter(Boolean)
+    const fromHostels = hostels.map((row) => row.plan).filter(Boolean)
+    return ['Plan', ...Array.from(new Set([...PLAN_FILTERS.slice(1), ...fromPackages, ...fromHostels]))]
+  }, [packages, hostels])
 
   const query = search.trim().toLowerCase()
 
@@ -115,7 +125,7 @@ export default function HostelsListTable({
               setPlanFilter(value)
               setPage(1)
             }}
-            options={PLAN_FILTERS}
+            options={planFilters}
           />
           <FilterSelect
             value={statusFilter}
@@ -165,15 +175,14 @@ export default function HostelsListTable({
                   <StatusBadge status={row.status} />
                 </div>
                 <div className="flex items-center justify-end gap-[8px]">
-                  <button
-                    type="button"
+                  <Link
+                    to={APP_ROUTES.hostelDetails(row.id)}
                     title="View"
                     aria-label={`View ${row.id}`}
-                    onClick={() => onView?.(row)}
                     className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#E6EAF0] text-[#98A2B3] transition-colors hover:border-[#00265C] hover:text-[#00265C]"
                   >
                     <Eye size={15} strokeWidth={1.8} />
-                  </button>
+                  </Link>
                   <button
                     type="button"
                     title="Delete"

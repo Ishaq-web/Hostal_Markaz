@@ -8,6 +8,7 @@ const STYLES = {
   Failed: 'bg-[#FDECEC] text-[#F04438]',
   Expired: 'bg-[#FDECEC] text-[#F04438]',
   Expiring: 'bg-[#FFF4E5] text-[#F59E0B]',
+  Cancelled: 'bg-[#F2F4F7] text-[#667085]',
   Open: 'bg-[#EEF4FF] text-[#3538CD]',
   Resolved: 'bg-[#EAF8F0] text-[#12B76A]',
   Closed: 'bg-[#F2F4F7] text-[#667085]',

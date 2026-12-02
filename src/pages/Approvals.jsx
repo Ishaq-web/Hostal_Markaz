@@ -1,10 +1,12 @@
 import { useOutletContext } from 'react-router-dom'
 import ApprovalStatCard from '../components/approvals/ApprovalStatCard'
 import SubscriptionRequestsTable from '../components/approvals/SubscriptionRequestsTable'
-import { approvalStats } from '../data/approvalsData'
+import AppToast from '../components/common/AppToast'
+import { useApprovals } from '../context/ApprovalsContext'
 
 export default function Approvals() {
   const { search = '' } = useOutletContext() || {}
+  const { stats, toast, clearToast, approvals, deleteApproval } = useApprovals()
 
   return (
     <>
@@ -12,13 +14,19 @@ export default function Approvals() {
         Approvals
       </h1>
 
-      <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
-        {approvalStats.map((stat) => (
+      <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
           <ApprovalStatCard key={stat.id} {...stat} />
         ))}
       </div>
 
-      <SubscriptionRequestsTable search={search} />
+      <SubscriptionRequestsTable
+        search={search}
+        rows={approvals}
+        onDelete={deleteApproval}
+      />
+
+      <AppToast toast={toast} onClose={clearToast} />
     </>
   )
 }

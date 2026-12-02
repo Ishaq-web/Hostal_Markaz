@@ -59,6 +59,13 @@ export const initialNotifications = [
   },
 ]
 
+function formatChange(current, previous) {
+  if (!previous) return current > 0 ? '+100%' : '+00%'
+  const delta = Math.round(((current - previous) / previous) * 100)
+  const abs = Math.min(Math.abs(delta), 99)
+  return `${delta >= 0 ? '+' : '-'}${String(abs).padStart(2, '0')}%`
+}
+
 export function computeNotificationStats(items = []) {
   const total = items.length
   const unread = items.filter((row) => row.status === 'Unread').length
@@ -66,9 +73,9 @@ export function computeNotificationStats(items = []) {
   const alerts = items.filter((row) => row.type === 'Alert').length
   const fmt = (n) => (n < 10 ? String(n).padStart(2, '0') : String(n))
   return [
-    { id: 'total', title: 'Total Notifications', value: fmt(total), change: '+10%', iconBg: '#00265C' },
-    { id: 'unread', title: 'Unread', value: fmt(unread), change: '+06%', iconBg: '#FF9800' },
-    { id: 'read', title: 'Read', value: fmt(read), change: '+04%', iconBg: '#4CAF7A' },
-    { id: 'alerts', title: 'Alerts', value: fmt(alerts), change: '+02%', iconBg: '#9783D2' },
+    { id: 'total', title: 'Total Notifications', value: fmt(total), change: formatChange(total, Math.max(total - 1, 0)), iconBg: '#00265C' },
+    { id: 'unread', title: 'Unread', value: fmt(unread), change: formatChange(unread, Math.max(unread - 1, 0)), iconBg: '#FF9800' },
+    { id: 'read', title: 'Read', value: fmt(read), change: formatChange(read, Math.max(read - 1, 0)), iconBg: '#4CAF7A' },
+    { id: 'alerts', title: 'Alerts', value: fmt(alerts), change: formatChange(alerts, Math.max(alerts - 1, 0)), iconBg: '#EF8580' },
   ]
 }

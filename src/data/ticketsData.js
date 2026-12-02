@@ -59,6 +59,13 @@ export const initialTickets = [
   },
 ]
 
+function formatChange(current, previous) {
+  if (!previous) return current > 0 ? '+100%' : '+00%'
+  const delta = Math.round(((current - previous) / previous) * 100)
+  const abs = Math.min(Math.abs(delta), 99)
+  return `${delta >= 0 ? '+' : '-'}${String(abs).padStart(2, '0')}%`
+}
+
 export function computeTicketStats(items = []) {
   const total = items.length
   const open = items.filter((row) => row.status === 'Open').length
@@ -66,9 +73,9 @@ export function computeTicketStats(items = []) {
   const resolved = items.filter((row) => row.status === 'Resolved' || row.status === 'Closed').length
   const fmt = (n) => (n < 10 ? String(n).padStart(2, '0') : String(n))
   return [
-    { id: 'total', title: 'Total Tickets', value: fmt(total), change: '+12%', iconBg: '#00265C' },
-    { id: 'open', title: 'Open', value: fmt(open), change: '+07%', iconBg: '#FF9800' },
-    { id: 'pending', title: 'Pending', value: fmt(pending), change: '+03%', iconBg: '#9783D2' },
-    { id: 'resolved', title: 'Resolved', value: fmt(resolved), change: '+09%', iconBg: '#4CAF7A' },
+    { id: 'total', title: 'Total Tickets', value: fmt(total), change: formatChange(total, Math.max(total - 1, 0)), iconBg: '#00265C' },
+    { id: 'open', title: 'Open', value: fmt(open), change: formatChange(open, Math.max(open - 1, 0)), iconBg: '#FF9800' },
+    { id: 'pending', title: 'Pending', value: fmt(pending), change: formatChange(pending, Math.max(pending - 1, 0)), iconBg: '#E6BC60' },
+    { id: 'resolved', title: 'Resolved', value: fmt(resolved), change: formatChange(resolved, Math.max(resolved - 1, 0)), iconBg: '#4CAF7A' },
   ]
 }

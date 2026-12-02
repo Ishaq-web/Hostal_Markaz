@@ -250,3 +250,43 @@ export function logout() {
   clearSessionStores()
   emitAuthChange()
 }
+
+/** Keep auth user + active session in sync when the Profile page is saved. */
+export function updateCurrentUserProfile({ name, email }) {
+  const session = getSession()
+  if (!session?.userId) {
+    return { ok: false, error: 'No active session' }
+  }
+
+  const nextName = String(name || '').trim()
+  const nextEmail = normalizeEmail(email)
+  if (!nextName) return { ok: false, error: 'Name is required', field: 'name' }
+  if (!nextEmail || !isValidEmail(nextEmail)) {
+    return { ok: false, error: 'Enter a valid email', field: 'email' }
+  }
+
+  const users = getUsers()
+  const index = users.findIndex((item) => item.id === session.userId)
+  if (index < 0) return { ok: false, error: 'Account not found' }
+
+  const emailTaken = users.some(
+    (item, itemIndex) =>
+      itemIndex !== index && normalizeEmail(item.email) === nextEmail,
+  )
+  if (emailTaken) {
+    return { ok: false, error: 'Email is already in use', field: 'email' }
+  }
+
+  const nextUsers = [...users]
+  nextUsers[index] = {
+    ...nextUsers[index],
+    name: nextName,
+    email: nextEmail,
+  }
+  saveUsers(nextUsers)
+  writeSession(nextUsers[index], Boolean(session.remember))
+  syncProfileFromUser(nextUsers[index])
+  emitAuthChange()
+
+  return { ok: true, user: publicUser(nextUsers[index]) }
+}

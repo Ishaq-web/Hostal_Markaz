@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Eye, Trash2 } from 'lucide-react'
 import FilterSelect from '../approvals/FilterSelect'
 import StatusBadge from './StatusBadge'
@@ -25,6 +26,7 @@ export default function SectionList({
   search = '',
   searchKeys = [],
   onView,
+  getViewHref,
   onDelete,
   emptyText = 'No records found',
 }) {
@@ -130,7 +132,16 @@ export default function SectionList({
                   </div>
                 ))}
                 <div className="flex items-center justify-end gap-[8px]">
-                  {onView && (
+                  {getViewHref ? (
+                    <Link
+                      to={getViewHref(row)}
+                      title="View"
+                      aria-label={`View ${row.id}`}
+                      className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#E6EAF0] text-[#98A2B3] transition-colors hover:border-[#00265C] hover:text-[#00265C]"
+                    >
+                      <Eye size={15} strokeWidth={1.8} />
+                    </Link>
+                  ) : onView ? (
                     <button
                       type="button"
                       title="View"
@@ -139,7 +150,7 @@ export default function SectionList({
                     >
                       <Eye size={15} strokeWidth={1.8} />
                     </button>
-                  )}
+                  ) : null}
                   {onDelete && (
                     <button
                       type="button"

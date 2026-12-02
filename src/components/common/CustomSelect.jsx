@@ -56,7 +56,7 @@ function getMenuStyle(trigger, optionCount, searchable, size) {
     width: Math.max(rect.width, size === 'sm' ? 120 : 140),
     top: openUpward ? 'auto' : rect.bottom + 6,
     bottom: openUpward ? viewportHeight - rect.top + 6 : 'auto',
-    zIndex: 80,
+    zIndex: 120,
   }
 }
 

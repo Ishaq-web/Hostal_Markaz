@@ -2,15 +2,15 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Eye, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import FilterSelect from './FilterSelect'
+import ConfirmModal from '../common/ConfirmModal'
 import { APP_ROUTES } from '../../constants/navigation'
 import {
-  approvalRequests,
   DATE_FILTERS,
   PLAN_FILTERS,
   STATUS_FILTERS,
   PAGE_SIZE,
-  TOTAL_REQUESTS,
 } from '../../data/approvalsData'
+import { matchesDateFilter } from '../../data/hostelsData'
 
 function StatusBadge({ status }) {
   const styles = {
@@ -30,12 +30,16 @@ function StatusBadge({ status }) {
   )
 }
 
-export default function SubscriptionRequestsTable({ search = '' }) {
+export default function SubscriptionRequestsTable({
+  search = '',
+  rows = [],
+  onDelete,
+}) {
   const [dateFilter, setDateFilter] = useState('Date')
   const [planFilter, setPlanFilter] = useState('Plan')
   const [statusFilter, setStatusFilter] = useState('Status')
   const [page, setPage] = useState(1)
-  const [rows, setRows] = useState(approvalRequests)
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const query = search.trim().toLowerCase()
 
@@ -44,12 +48,15 @@ export default function SubscriptionRequestsTable({ search = '' }) {
       const matchesSearch =
         !query ||
         row.hostel.toLowerCase().includes(query) ||
-        row.id.toLowerCase().includes(query)
+        row.id.toLowerCase().includes(query) ||
+        row.owner?.toLowerCase().includes(query) ||
+        row.city?.toLowerCase().includes(query)
       const matchesPlan = planFilter === 'Plan' || row.plan === planFilter
       const matchesStatus = statusFilter === 'Status' || row.status === statusFilter
-      return matchesSearch && matchesPlan && matchesStatus
+      const matchesDate = matchesDateFilter(row.date, dateFilter)
+      return matchesSearch && matchesPlan && matchesStatus && matchesDate
     })
-  }, [rows, query, planFilter, statusFilter])
+  }, [rows, query, planFilter, statusFilter, dateFilter])
 
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
@@ -58,15 +65,14 @@ export default function SubscriptionRequestsTable({ search = '' }) {
   const showingFrom = filteredRows.length === 0 ? 0 : startIndex + 1
   const showingTo = Math.min(startIndex + PAGE_SIZE, filteredRows.length)
 
-  const handleDelete = (id) => {
-    setRows((prev) => prev.filter((row) => row.id !== id))
-  }
-
-  const pageNumbers = Array.from({ length: Math.min(totalPages, 5) }, (_, i) => i + 1)
+  const pageNumbers = Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+    if (totalPages <= 5) return i + 1
+    const start = Math.min(Math.max(currentPage - 2, 1), totalPages - 4)
+    return start + i
+  })
 
   return (
     <div className="mt-[22px] font-syne">
-      {/* Title + filters ABOVE the table card, one aligned row */}
       <div className="mb-[14px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="font-bricolage text-[32px] font-medium text-[#121212]">
           Subscription Requests
@@ -100,7 +106,6 @@ export default function SubscriptionRequestsTable({ search = '' }) {
         </div>
       </div>
 
-      {/* Table card only */}
       <section className="overflow-hidden rounded-[24px] bg-white shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
         <div className="overflow-x-auto px-[18px] pt-[18px] pb-[10px]">
           <div className="mb-[10px] hidden min-w-[780px] grid-cols-[1.1fr_1.6fr_1fr_1.2fr_1fr_0.9fr] gap-3 px-[16px] md:grid">
@@ -145,7 +150,7 @@ export default function SubscriptionRequestsTable({ search = '' }) {
                   <button
                     type="button"
                     title="Delete"
-                    onClick={() => handleDelete(row.id)}
+                    onClick={() => setPendingDelete(row)}
                     className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#E6EAF0] text-[#98A2B3] transition-colors hover:border-[#F04438] hover:text-[#F04438]"
                   >
                     <Trash2 size={15} strokeWidth={1.8} />
@@ -164,7 +169,7 @@ export default function SubscriptionRequestsTable({ search = '' }) {
 
         <div className="flex flex-col gap-3 border-t border-[#EEF0F4] px-[22px] py-[16px] sm:flex-row sm:items-center sm:justify-between">
           <p className="font-sans text-[13px] text-[#667085]">
-            Showing {showingFrom} - {showingTo} of {TOTAL_REQUESTS}
+            Showing {showingFrom} - {showingTo} of {filteredRows.length}
           </p>
 
           <div className="flex items-center gap-[6px]">
@@ -203,6 +208,19 @@ export default function SubscriptionRequestsTable({ search = '' }) {
           </div>
         </div>
       </section>
+
+      <ConfirmModal
+        open={Boolean(pendingDelete)}
+        title="Delete Request?"
+        description={`Delete subscription request ${pendingDelete?.id || ''} for ${pendingDelete?.hostel || 'this hostel'}?`}
+        confirmLabel="Confirm Delete"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (!pendingDelete) return
+          onDelete?.(pendingDelete.id)
+          setPendingDelete(null)
+        }}
+      />
     </div>
   )
 }

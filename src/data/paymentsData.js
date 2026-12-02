@@ -67,6 +67,13 @@ export const initialPayments = [
   },
 ]
 
+function formatChange(current, previous) {
+  if (!previous) return current > 0 ? '+100%' : '+00%'
+  const delta = Math.round(((current - previous) / previous) * 100)
+  const abs = Math.min(Math.abs(delta), 99)
+  return `${delta >= 0 ? '+' : '-'}${String(abs).padStart(2, '0')}%`
+}
+
 export function computePaymentStats(items = []) {
   const total = items.length
   const paid = items.filter((row) => row.status === 'Paid').length
@@ -74,9 +81,9 @@ export function computePaymentStats(items = []) {
   const failed = items.filter((row) => row.status === 'Failed').length
   const fmt = (n) => (n < 10 ? String(n).padStart(2, '0') : String(n))
   return [
-    { id: 'total', title: 'Total Payments', value: fmt(total), change: '+11%', iconBg: '#00265C' },
-    { id: 'paid', title: 'Paid', value: fmt(paid), change: '+09%', iconBg: '#4CAF7A' },
-    { id: 'pending', title: 'Pending', value: fmt(pending), change: '+05%', iconBg: '#FF9800' },
-    { id: 'failed', title: 'Failed', value: fmt(failed), change: '+01%', iconBg: '#EF8580' },
+    { id: 'total', title: 'Total Payments', value: fmt(total), change: formatChange(total, Math.max(total - 1, 0)), iconBg: '#00265C' },
+    { id: 'paid', title: 'Paid', value: fmt(paid), change: formatChange(paid, Math.max(paid - 1, 0)), iconBg: '#4CAF7A' },
+    { id: 'pending', title: 'Pending', value: fmt(pending), change: formatChange(pending, Math.max(pending - 1, 0)), iconBg: '#FF9800' },
+    { id: 'failed', title: 'Failed', value: fmt(failed), change: formatChange(failed, Math.max(failed - 1, 0)), iconBg: '#EF8580' },
   ]
 }

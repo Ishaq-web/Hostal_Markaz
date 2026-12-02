@@ -1,16 +1,18 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { APP_ROUTES } from '../constants/navigation'
-import { getApprovalRequestById } from '../data/approvalsData'
+import { useApprovals } from '../context/ApprovalsContext'
 import ApproveRequestModal from '../components/approvals/ApproveRequestModal'
 import RejectRequestModal from '../components/approvals/RejectRequestModal'
+import AppToast from '../components/common/AppToast'
 
 function StatusBadge({ status }) {
   const styles = {
     Pending: 'bg-[#FFF4E5] text-[#F59E0B]',
     Approved: 'bg-[#EAF8F0] text-[#12B76A]',
     Rejected: 'bg-[#FDECEC] text-[#F04438]',
+    Paid: 'bg-[#EAF8F0] text-[#12B76A]',
   }
 
   return (
@@ -45,9 +47,12 @@ function DetailSection({ title, children }) {
 export default function ApprovalDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const request = getApprovalRequestById(id)
+  const { getById, approveRequest, rejectRequest, toast, clearToast, showToast } =
+    useApprovals()
+  const request = useMemo(() => getById(id), [getById, id])
   const [approveOpen, setApproveOpen] = useState(false)
   const [rejectOpen, setRejectOpen] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   if (!request) {
     return (
@@ -66,6 +71,42 @@ export default function ApprovalDetails() {
         </p>
       </div>
     )
+  }
+
+  const isPending = request.status === 'Pending'
+
+  const handleApprove = async () => {
+    if (submitting) return
+    setSubmitting(true)
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      approveRequest(request.id)
+      setApproveOpen(false)
+      navigate(APP_ROUTES.approvals)
+    } catch {
+      showToast('Unable to approve request. Please try again.', 'error')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleReject = async (payload) => {
+    if (submitting) return
+    if (!payload?.reason) {
+      showToast('Please select a rejection reason.', 'error')
+      return
+    }
+    setSubmitting(true)
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      rejectRequest(request.id, payload)
+      setRejectOpen(false)
+      navigate(APP_ROUTES.approvals)
+    } catch {
+      showToast('Unable to reject request. Please try again.', 'error')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -127,44 +168,61 @@ export default function ApprovalDetails() {
               </div>
             </div>
           </DetailSection>
+
+          {request.status === 'Rejected' && (request.rejectionReason || request.rejectionNote) ? (
+            <DetailSection title="Rejection Details">
+              <div className="grid grid-cols-1 gap-y-[18px] gap-x-[16px] sm:grid-cols-2">
+                <InfoField label="Reason" value={request.rejectionReason || '—'} />
+                <InfoField label="Note" value={request.rejectionNote || '—'} />
+              </div>
+            </DetailSection>
+          ) : null}
         </div>
 
-        <div className="mt-[22px] flex flex-wrap items-center justify-end gap-[10px]">
-          <button
-            type="button"
-            onClick={() => setRejectOpen(true)}
-            className="rounded-full border border-[#F04438] bg-white px-[22px] py-[10px] text-[13px] font-semibold text-[#F04438] transition-colors hover:bg-[#FDECEC]"
-          >
-            Reject
-          </button>
-          <button
-            type="button"
-            onClick={() => setApproveOpen(true)}
-            className="rounded-full bg-[#00265C] px-[22px] py-[10px] text-[13px] font-semibold text-white shadow-[0_8px_18px_rgba(0,38,92,0.22)] transition-colors hover:bg-[#001F4D]"
-          >
-            Approved Request
-          </button>
-        </div>
+        {isPending ? (
+          <div className="mt-[22px] flex flex-wrap items-center justify-end gap-[10px]">
+            <button
+              type="button"
+              onClick={() => setRejectOpen(true)}
+              className="rounded-full border border-[#F04438] bg-white px-[22px] py-[10px] text-[13px] font-semibold text-[#F04438] transition-colors hover:bg-[#FDECEC]"
+            >
+              Reject
+            </button>
+            <button
+              type="button"
+              onClick={() => setApproveOpen(true)}
+              className="rounded-full bg-[#00265C] px-[22px] py-[10px] text-[13px] font-semibold text-white shadow-[0_8px_18px_rgba(0,38,92,0.22)] transition-colors hover:bg-[#001F4D]"
+            >
+              Approved Request
+            </button>
+          </div>
+        ) : (
+          <p className="mt-[22px] text-right text-[13px] font-medium text-[#98A2B3]">
+            This request has already been {request.status.toLowerCase()}.
+          </p>
+        )}
       </div>
 
       <ApproveRequestModal
         open={approveOpen}
         request={request}
-        onCancel={() => setApproveOpen(false)}
-        onConfirm={() => {
+        onCancel={() => {
+          if (submitting) return
           setApproveOpen(false)
-          navigate(APP_ROUTES.approvals)
         }}
+        onConfirm={handleApprove}
       />
 
       <RejectRequestModal
         open={rejectOpen}
-        onCancel={() => setRejectOpen(false)}
-        onConfirm={() => {
+        onCancel={() => {
+          if (submitting) return
           setRejectOpen(false)
-          navigate(APP_ROUTES.approvals)
         }}
+        onConfirm={handleReject}
       />
+
+      <AppToast toast={toast} onClose={clearToast} />
     </>
   )
 }

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import profileImg from '../../assets/profileImg.png'
 import hostalMarkazLogo from '../../assets/hostalMarkazLogo.png'
 import { PROFILE_STORAGE_KEY, defaultProfile } from '../../data/profileData'
+import { APP_ROUTES } from '../../constants/navigation'
 
 function readProfile() {
   try {
@@ -63,8 +65,10 @@ export default function Header({ search, onSearchChange, showMobileLogo = false 
         />
       </label>
 
-      <div
-        className={`flex items-center gap-[8px] rounded-full bg-white py-[4px] pr-[14px] pl-[4px] shadow-[0_2px_10px_rgba(17,24,39,0.05)] ${
+      <Link
+        to={APP_ROUTES.profile}
+        title="Open profile"
+        className={`flex items-center gap-[8px] rounded-full bg-white py-[4px] pr-[14px] pl-[4px] shadow-[0_2px_10px_rgba(17,24,39,0.05)] transition-opacity hover:opacity-90 ${
           showMobileLogo ? 'h-[38px] pr-[8px] sm:pr-[14px]' : 'h-[42px]'
         }`}
       >
@@ -83,7 +87,7 @@ export default function Header({ search, onSearchChange, showMobileLogo = false 
           <p className="text-[13px] font-semibold text-[#121212]">{profile.name}</p>
           <p className="text-[10px] text-[#8B92A5]">{profile.role}</p>
         </div>
-      </div>
+      </Link>
     </header>
   )
 }

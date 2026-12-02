@@ -3,7 +3,6 @@ import { useOutletContext } from 'react-router-dom'
 import { Bell } from 'lucide-react'
 import MetricCard from '../components/common/MetricCard'
 import SectionList from '../components/common/SectionList'
-import DetailsModal from '../components/common/DetailsModal'
 import ConfirmModal from '../components/common/ConfirmModal'
 import AppToast from '../components/common/AppToast'
 import { useLocalCollection } from '../hooks/useLocalCollection'
@@ -12,13 +11,13 @@ import {
   computeNotificationStats,
   initialNotifications,
 } from '../data/notificationsData'
+import { APP_ROUTES } from '../constants/navigation'
 
 export default function Notifications() {
   const { search = '' } = useOutletContext() || {}
   const { items, toast, clearToast, removeItem, setItems, showToast } =
     useLocalCollection(NOTIFICATIONS_STORAGE_KEY, initialNotifications)
   const [selected, setSelected] = useState(null)
-  const [detailsOpen, setDetailsOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const stats = useMemo(() => computeNotificationStats(items), [items])
 
@@ -42,7 +41,7 @@ export default function Notifications() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <MetricCard
             key={stat.id}
@@ -58,7 +57,10 @@ export default function Notifications() {
         search={search}
         searchKeys={['id', 'title', 'message', 'type', 'status']}
         filters={[
-          { key: 'type', options: ['Type', 'Approval', 'Payment', 'Alert', 'Ticket', 'Hostel', 'Subscription'] },
+          {
+            key: 'type',
+            options: ['Type', 'Approval', 'Payment', 'Alert', 'Ticket', 'Hostel', 'Subscription'],
+          },
           { key: 'status', options: ['Status', 'Unread', 'Read'] },
         ]}
         columns={[
@@ -68,37 +70,12 @@ export default function Notifications() {
           { key: 'date', label: 'Date', width: '1fr' },
           { key: 'status', label: 'Status', width: '0.9fr', type: 'status' },
         ]}
-        onView={(row) => {
-          setSelected(row)
-          setDetailsOpen(true)
-          if (row.status === 'Unread') {
-            setItems((prev) =>
-              prev.map((item) =>
-                item.id === row.id ? { ...item, status: 'Read' } : item,
-              ),
-            )
-          }
-        }}
+        getViewHref={(row) => APP_ROUTES.notificationDetails(row.id)}
         onDelete={(row) => {
           setSelected(row)
           setDeleteOpen(true)
         }}
         emptyText="No notifications found"
-      />
-
-      <DetailsModal
-        open={detailsOpen}
-        title="Notification Details"
-        subtitle={`ID: ${selected?.id || ''}`}
-        status={selected?.status}
-        fields={[
-          { label: 'Title', value: selected?.title },
-          { label: 'Type', value: selected?.type },
-          { label: 'Date', value: selected?.date },
-          { label: 'Status', value: selected?.status },
-          { label: 'Message', value: selected?.message, full: true },
-        ]}
-        onClose={() => setDetailsOpen(false)}
       />
 
       <ConfirmModal

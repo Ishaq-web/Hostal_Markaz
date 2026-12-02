@@ -4,7 +4,7 @@ import AppToast from '../components/common/AppToast'
 import profileImg from '../assets/profileImg.png'
 import { PROFILE_STORAGE_KEY, defaultProfile } from '../data/profileData'
 import { APP_ROUTES } from '../constants/navigation'
-import { logout } from '../services/authService'
+import { logout, updateCurrentUserProfile } from '../services/authService'
 
 function readProfile() {
   try {
@@ -65,6 +65,23 @@ export default function Profile() {
     }
 
     setTimeout(() => {
+      const authResult = updateCurrentUserProfile({
+        name: nextProfile.name,
+        email: nextProfile.email,
+      })
+      if (!authResult.ok) {
+        setSaving(false)
+        if (authResult.field) {
+          setErrors((prev) => ({ ...prev, [authResult.field]: authResult.error }))
+        }
+        setToast({
+          id: Date.now(),
+          message: authResult.error || 'Unable to update profile',
+          type: 'error',
+        })
+        return
+      }
+
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile))
       window.dispatchEvent(new Event('hostel-markaz-profile-updated'))
       setForm(nextProfile)

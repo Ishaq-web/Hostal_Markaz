@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
-import { Ticket } from 'lucide-react'
+import { Link, useOutletContext } from 'react-router-dom'
+import { CheckCircle2, Clock3, Inbox, Ticket } from 'lucide-react'
 import MetricCard from '../components/common/MetricCard'
 import SectionList from '../components/common/SectionList'
-import DetailsModal from '../components/common/DetailsModal'
 import ConfirmModal from '../components/common/ConfirmModal'
 import AppToast from '../components/common/AppToast'
 import { useLocalCollection } from '../hooks/useLocalCollection'
@@ -12,32 +11,48 @@ import {
   computeTicketStats,
   initialTickets,
 } from '../data/ticketsData'
+import { APP_ROUTES } from '../constants/navigation'
 
 export default function Tickets() {
   const { search = '' } = useOutletContext() || {}
-  const { items, toast, clearToast, updateItem, removeItem } = useLocalCollection(
+  const { items, toast, clearToast, removeItem } = useLocalCollection(
     TICKETS_STORAGE_KEY,
     initialTickets,
   )
   const [selected, setSelected] = useState(null)
-  const [detailsOpen, setDetailsOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const stats = useMemo(() => computeTicketStats(items), [items])
 
   return (
     <>
-      <h1 className="mb-[20px] font-syne text-[28px] leading-none font-bold tracking-[-0.03em] text-[#121212]">
-        Tickets
-      </h1>
+      <div className="mb-[20px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-syne text-[28px] leading-none font-bold tracking-[-0.03em] text-[#121212]">
+          Tickets
+        </h1>
+        <Link
+          to={APP_ROUTES.ticketNew}
+          className="inline-flex h-[42px] items-center justify-center rounded-full bg-[#00265C] px-[18px] text-[13px] font-semibold text-white shadow-[0_8px_18px_rgba(0,38,92,0.22)] transition-colors hover:bg-[#001F4D]"
+        >
+          + Add Ticket
+        </Link>
+      </div>
 
-      <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <MetricCard
-            key={stat.id}
-            {...stat}
-            icon={<Ticket size={16} strokeWidth={2} />}
-          />
-        ))}
+      <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => {
+          const iconMap = {
+            total: <Ticket size={16} strokeWidth={2} />,
+            open: <Inbox size={16} strokeWidth={2} />,
+            pending: <Clock3 size={16} strokeWidth={2} />,
+            resolved: <CheckCircle2 size={16} strokeWidth={2} />,
+          }
+          return (
+            <MetricCard
+              key={stat.id}
+              {...stat}
+              icon={iconMap[stat.id] || <Ticket size={16} strokeWidth={2} />}
+            />
+          )
+        })}
       </div>
 
       <SectionList
@@ -57,45 +72,12 @@ export default function Tickets() {
           { key: 'date', label: 'Date', width: '1fr' },
           { key: 'status', label: 'Status', width: '0.9fr', type: 'status' },
         ]}
-        onView={(row) => {
-          setSelected(row)
-          setDetailsOpen(true)
-        }}
+        getViewHref={(row) => APP_ROUTES.ticketDetails(row.id)}
         onDelete={(row) => {
           setSelected(row)
           setDeleteOpen(true)
         }}
         emptyText="No tickets found"
-      />
-
-      <DetailsModal
-        open={detailsOpen}
-        title="Ticket Details"
-        subtitle={`ID: ${selected?.id || ''}`}
-        status={selected?.status}
-        fields={[
-          { label: 'Hostel', value: selected?.hostel },
-          { label: 'Priority', value: selected?.priority },
-          { label: 'Date', value: selected?.date },
-          { label: 'Status', value: selected?.status },
-          { label: 'Subject', value: selected?.subject, full: true },
-        ]}
-        primaryLabel={
-          selected?.status === 'Resolved' || selected?.status === 'Closed'
-            ? 'Reopen Ticket'
-            : 'Mark Resolved'
-        }
-        onPrimary={() => {
-          if (!selected) return
-          updateItem(selected.id, {
-            status:
-              selected.status === 'Resolved' || selected.status === 'Closed'
-                ? 'Open'
-                : 'Resolved',
-          })
-          setDetailsOpen(false)
-        }}
-        onClose={() => setDetailsOpen(false)}
       />
 
       <ConfirmModal

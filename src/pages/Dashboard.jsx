@@ -5,16 +5,56 @@ import PaymentChart from '../components/dashboard/PaymentChart'
 import SubscriptionChart from '../components/dashboard/SubscriptionChart'
 import HostelGrowthChart from '../components/dashboard/HostelGrowthChart'
 import DataTableCard from '../components/dashboard/DataTableCard'
+import { useApprovals } from '../context/ApprovalsContext'
+import { useHostels } from '../context/HostelsContext'
+import { useStoredCollection } from '../hooks/useStoredCollection'
 import {
-  stats,
-  approvalRows,
-  paymentRows,
-  addedHostelRows,
+  buildGrowthPoints,
+  buildPaymentBars,
+  buildRecentApprovalRows,
+  buildRecentHostelRows,
+  buildRecentPaymentRows,
+  buildSubscriptionSegments,
+  computeDashboardStats,
 } from '../data/dashboardData'
+import { PAYMENTS_STORAGE_KEY, initialPayments } from '../data/paymentsData'
+import {
+  SUBSCRIPTIONS_STORAGE_KEY,
+  initialSubscriptions,
+} from '../data/subscriptionsData'
 
 export default function Dashboard() {
   const { search = '' } = useOutletContext() || {}
   const query = search.trim().toLowerCase()
+  const { hostels } = useHostels()
+  const { approvals } = useApprovals()
+  const payments = useStoredCollection(PAYMENTS_STORAGE_KEY, initialPayments)
+  const subscriptions = useStoredCollection(
+    SUBSCRIPTIONS_STORAGE_KEY,
+    initialSubscriptions,
+  )
+
+  const stats = useMemo(
+    () =>
+      computeDashboardStats({
+        hostels,
+        approvals,
+        payments,
+        subscriptions,
+      }),
+    [hostels, approvals, payments, subscriptions],
+  )
+
+  const paymentBars = useMemo(() => buildPaymentBars(payments, 'Monthly'), [payments])
+  const growthPoints = useMemo(() => buildGrowthPoints(hostels, 'Monthly'), [hostels])
+  const subscriptionSegments = useMemo(
+    () => buildSubscriptionSegments(subscriptions),
+    [subscriptions],
+  )
+
+  const approvalRows = useMemo(() => buildRecentApprovalRows(approvals), [approvals])
+  const paymentRows = useMemo(() => buildRecentPaymentRows(payments), [payments])
+  const addedHostelRows = useMemo(() => buildRecentHostelRows(hostels), [hostels])
 
   const filterByHostel = useMemo(
     () => (row) => !query || row.hostel.toLowerCase().includes(query),
@@ -34,9 +74,15 @@ export default function Dashboard() {
       </div>
 
       <div className="mt-[16px] grid grid-cols-1 gap-[16px] lg:grid-cols-3">
-        <PaymentChart />
-        <SubscriptionChart />
-        <HostelGrowthChart />
+        <PaymentChart
+          payments={payments}
+          initialBars={paymentBars}
+        />
+        <SubscriptionChart segments={subscriptionSegments} />
+        <HostelGrowthChart
+          hostels={hostels}
+          initialPoints={growthPoints}
+        />
       </div>
 
       <div className="mt-[16px] grid grid-cols-1 gap-[16px] lg:grid-cols-3">
