@@ -223,6 +223,6 @@ export default function ApprovalDetails() {
       />
 
       <AppToast toast={toast} onClose={clearToast} />
-    </>
+   </>
   )
 }
