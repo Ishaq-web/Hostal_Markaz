@@ -6,6 +6,7 @@ export const NAV_ITEMS = [
   { id: 'subscriptions', label: 'Subscriptions', icon: 'star', path: '/subscriptions' },
   { id: 'payments', label: 'Payments', icon: 'wallet', path: '/payments' },
   { id: 'notifications', label: 'Notifications', icon: 'bell', path: '/notifications' },
+  { id: 'admin-alerts', label: 'Admin Alerts', icon: 'alert', path: '/admin-alerts' },
   { id: 'tickets', label: 'Tickets', icon: 'ticket', path: '/tickets' },
   { id: 'profile', label: 'Profile', icon: 'user', path: '/profile' },
 ]
@@ -35,6 +36,10 @@ export const APP_ROUTES = {
   paymentDetails: (id) => `/payments/${id}`,
   notifications: '/notifications',
   notificationDetails: (id) => `/notifications/${id}`,
+  adminAlerts: '/admin-alerts',
+  adminAlertNew: '/admin-alerts/add',
+  adminAlertDetails: (id) => `/admin-alerts/${id}`,
+  adminAlertEdit: (id) => `/admin-alerts/edit/${id}`,
   tickets: '/tickets',
   ticketNew: '/tickets/new',
   ticketDetails: (id) => `/tickets/${id}`,

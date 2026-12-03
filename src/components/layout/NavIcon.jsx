@@ -1,4 +1,4 @@
-import { Package } from 'lucide-react'
+import { Megaphone, Package } from 'lucide-react'
 import dashboardIcon from '../../assets/DashboardIcon.png'
 import approvalSectionIcon from '../../assets/ApprovalSectionIcon.png'
 import totalHostalIcon from '../../assets/totalHostalIcon.png'
@@ -22,13 +22,14 @@ export const imageIconMap = {
 
 const lucideIconMap = {
   package: Package,
+  alert: Megaphone,
 }
 
 export default function NavIcon({ icon, isActive, size = 18 }) {
   const src = imageIconMap[icon]
   const LucideIcon = lucideIconMap[icon]
 
-  if (icon === 'package' && LucideIcon) {
+  if (LucideIcon) {
     return (
       <LucideIcon
         aria-hidden="true"

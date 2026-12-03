@@ -19,6 +19,9 @@ import PaymentForm from '../pages/PaymentForm'
 import PaymentDetails from '../pages/PaymentDetails'
 import Notifications from '../pages/Notifications'
 import NotificationDetails from '../pages/NotificationDetails'
+import AdminAlerts from '../pages/AdminAlerts'
+import AdminAlertForm from '../pages/AdminAlertForm'
+import AdminAlertDetails from '../pages/AdminAlertDetails'
 import Tickets from '../pages/Tickets'
 import TicketForm from '../pages/TicketForm'
 import TicketDetails from '../pages/TicketDetails'
@@ -65,6 +68,11 @@ export default function AppRoutes() {
 
         <Route path="notifications" element={<Notifications />} />
         <Route path="notifications/:id" element={<NotificationDetails />} />
+
+        <Route path="admin-alerts" element={<AdminAlerts />} />
+        <Route path="admin-alerts/add" element={<AdminAlertForm />} />
+        <Route path="admin-alerts/edit/:id" element={<AdminAlertForm />} />
+        <Route path="admin-alerts/:id" element={<AdminAlertDetails />} />
 
         <Route path="tickets" element={<Tickets />} />
         <Route path="tickets/new" element={<TicketForm />} />

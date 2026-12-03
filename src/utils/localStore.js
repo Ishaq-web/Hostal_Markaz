@@ -18,6 +18,7 @@ export function writeCollection(storageKey, items) {
       detail: { key: storageKey },
     }),
   )
+  window.dispatchEvent(new CustomEvent(`${storageKey}-updated`))
 }
 
 export function upsertById(storageKey, seed, item) {

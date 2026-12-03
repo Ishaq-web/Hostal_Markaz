@@ -14,6 +14,11 @@ const STYLES = {
   Closed: 'bg-[#F2F4F7] text-[#667085]',
   Unread: 'bg-[#EEF4FF] text-[#3538CD]',
   Read: 'bg-[#F2F4F7] text-[#667085]',
+  Published: 'bg-[#EAF8F0] text-[#12B76A]',
+  Draft: 'bg-[#F2F4F7] text-[#667085]',
+  Normal: 'bg-[#F2F4F7] text-[#667085]',
+  Important: 'bg-[#FFF4E5] text-[#F59E0B]',
+  Urgent: 'bg-[#FDECEC] text-[#F04438]',
 }
 
 export default function StatusBadge({ status }) {
